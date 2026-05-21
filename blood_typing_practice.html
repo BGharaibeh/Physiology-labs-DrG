@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blood Typing Practice</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: #f7f6f2;
+    color: #2c2c2a;
+    margin: 0;
+    padding: 24px 16px;
+    line-height: 1.6;
+  }
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+  h1 {
+    font-size: 24px;
+    font-weight: 500;
+    margin: 0 0 6px;
+  }
+  .subtitle {
+    margin: 0;
+    font-size: 14px;
+    color: #5f5e5a;
+  }
+  .controls {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .score {
+    font-size: 14px;
+    color: #5f5e5a;
+    padding: 6px 12px;
+    background: #fff;
+    border-radius: 8px;
+    border: 1px solid rgba(0,0,0,0.1);
+  }
+  button {
+    padding: 8px 16px;
+    font-size: 14px;
+    font-family: inherit;
+    background: #fff;
+    border: 1px solid rgba(0,0,0,0.15);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  button:hover {
+    background: #f1efe8;
+    border-color: rgba(0,0,0,0.3);
+  }
+  button:active {
+    transform: scale(0.98);
+  }
+  .hint {
+    background: #fff;
+    border: 1px solid rgba(0,0,0,0.08);
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin-bottom: 20px;
+    font-size: 14px;
+    color: #5f5e5a;
+  }
+  .hint strong {
+    color: #2c2c2a;
+    font-weight: 500;
+  }
+  code {
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Consolas, monospace;
+    font-size: 13px;
+    background: #f1efe8;
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 16px;
+  }
+  .card {
+    border-radius: 12px;
+    padding: 20px 22px;
+  }
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 18px;
+    padding-bottom: 14px;
+  }
+  .badge {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 500;
+    font-size: 15px;
+    flex-shrink: 0;
+  }
+  .card-title {
+    font-size: 16px;
+    font-weight: 500;
+  }
+  .card-subtitle {
+    font-size: 12px;
+    opacity: 0.75;
+  }
+  .field {
+    margin-bottom: 14px;
+  }
+  .field:last-child {
+    margin-bottom: 0;
+  }
+  .field label {
+    display: block;
+    font-size: 12px;
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+  input[type="text"] {
+    width: 100%;
+    padding: 9px 12px;
+    font-size: 14px;
+    font-family: inherit;
+    background: #fff;
+    border: 1px solid rgba(0,0,0,0.15);
+    border-radius: 8px;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  input[type="text"]:focus {
+    border-color: rgba(0,0,0,0.4);
+  }
+  .feedback {
+    font-size: 12px;
+    margin-top: 6px;
+    min-height: 16px;
+  }
+  .banner {
+    display: none;
+    margin-top: 20px;
+    padding: 16px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+  }
+  .banner.success {
+    background: #EAF3DE;
+    color: #27500A;
+    border: 1px solid #97C459;
+  }
+  .banner.info {
+    background: #E6F1FB;
+    color: #0C447C;
+    border: 1px solid #85B7EB;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="header">
+    <div>
+      <h1>Blood typing practice</h1>
+      <p class="subtitle">Fill in the antigens on the RBC surface and antibodies in the serum for each blood type.</p>
+    </div>
+    <div class="controls">
+      <span class="score" id="score-display">Score: 0 / 16</span>
+      <button id="check-btn">Check answers</button>
+      <button id="reset-btn">Reset</button>
+    </div>
+  </div>
+
+  <div class="hint">
+    <strong>Hint:</strong> Use <code>A</code>, <code>B</code>, <code>Rh</code> for antigens · <code>Anti-A</code>, <code>Anti-B</code> for antibodies · <code>none</code> if there are none · separate multiples with commas.
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="banner" id="result-banner"></div>
+
+</div>
+
+<script>
+const bloodTypes = [
+  { name: "A+",  antigens: "A, Rh",    antibodies: "Anti-B" },
+  { name: "A-",  antigens: "A",        antibodies: "Anti-B" },
+  { name: "B+",  antigens: "B, Rh",    antibodies: "Anti-A" },
+  { name: "B-",  antigens: "B",        antibodies: "Anti-A" },
+  { name: "AB+", antigens: "A, B, Rh", antibodies: "none" },
+  { name: "AB-", antigens: "A, B",     antibodies: "none" },
+  { name: "O+",  antigens: "Rh",       antibodies: "Anti-A, Anti-B" },
+  { name: "O-",  antigens: "none",     antibodies: "Anti-A, Anti-B" }
+];
+
+const styles = {
+  "A+":  { bg: "#FCEBEB", border: "#E24B4A", text: "#791F1F" },
+  "A-":  { bg: "#FCEBEB", border: "#F09595", text: "#A32D2D" },
+  "B+":  { bg: "#E6F1FB", border: "#378ADD", text: "#0C447C" },
+  "B-":  { bg: "#E6F1FB", border: "#85B7EB", text: "#185FA5" },
+  "AB+": { bg: "#EEEDFE", border: "#7F77DD", text: "#3C3489" },
+  "AB-": { bg: "#EEEDFE", border: "#AFA9EC", text: "#534AB7" },
+  "O+":  { bg: "#FAEEDA", border: "#EF9F27", text: "#633806" },
+  "O-":  { bg: "#FAEEDA", border: "#FAC775", text: "#854F0B" }
+};
+
+function normalize(s) {
+  if (!s) return [];
+  return s.toLowerCase()
+    .replace(/\s+/g, "")
+    .replace(/anti-/g, "anti")
+    .split(",")
+    .map(x => x.trim())
+    .filter(x => x.length > 0)
+    .sort();
+}
+
+function isCorrect(user, correct) {
+  const u = normalize(user);
+  const c = normalize(correct);
+  if (c.length === 1 && c[0] === "none") {
+    return u.length === 1 && u[0] === "none";
+  }
+  if (u.length !== c.length) return false;
+  return u.every((v, i) => v === c[i]);
+}
+
+const grid = document.getElementById("grid");
+bloodTypes.forEach((bt, idx) => {
+  const s = styles[bt.name];
+  const card = document.createElement("div");
+  card.className = "card";
+  card.style.background = s.bg;
+  card.style.border = `1px solid ${s.border}`;
+  card.innerHTML = `
+    <div class="card-header" style="border-bottom: 1px solid ${s.border};">
+      <div class="badge" style="background: ${s.border};">${bt.name}</div>
+      <div>
+        <div class="card-title" style="color: ${s.text};">Type ${bt.name}</div>
+        <div class="card-subtitle" style="color: ${s.text};">Identify the antigens and antibodies</div>
+      </div>
+    </div>
+    <div class="field">
+      <label style="color: ${s.text};">Antigens on RBC surface</label>
+      <input type="text" data-idx="${idx}" data-field="antigens" placeholder="e.g. A, Rh" />
+      <div class="feedback" data-feedback="antigens-${idx}"></div>
+    </div>
+    <div class="field">
+      <label style="color: ${s.text};">Antibodies in serum</label>
+      <input type="text" data-idx="${idx}" data-field="antibodies" placeholder="e.g. Anti-B" />
+      <div class="feedback" data-feedback="antibodies-${idx}"></div>
+    </div>
+  `;
+  grid.appendChild(card);
+});
+
+document.getElementById("check-btn").addEventListener("click", () => {
+  let correct = 0;
+  bloodTypes.forEach((bt, idx) => {
+    ["antigens", "antibodies"].forEach(field => {
+      const input = document.querySelector(`input[data-idx="${idx}"][data-field="${field}"]`);
+      const fb = document.querySelector(`[data-feedback="${field}-${idx}"]`);
+      const val = input.value.trim();
+      if (val.length === 0) {
+        fb.textContent = "";
+        input.style.boxShadow = "none";
+        input.style.borderColor = "rgba(0,0,0,0.15)";
+        return;
+      }
+      if (isCorrect(val, bt[field])) {
+        correct++;
+        fb.textContent = "✓ Correct";
+        fb.style.color = "#27500A";
+        input.style.borderColor = "#97C459";
+        input.style.boxShadow = "0 0 0 2px rgba(151,196,89,0.25)";
+      } else {
+        fb.textContent = `Answer: ${bt[field]}`;
+        fb.style.color = "#A32D2D";
+        input.style.borderColor = "#E24B4A";
+        input.style.boxShadow = "0 0 0 2px rgba(226,75,74,0.2)";
+      }
+    });
+  });
+  document.getElementById("score-display").textContent = `Score: ${correct} / 16`;
+  const banner = document.getElementById("result-banner");
+  banner.style.display = "block";
+  if (correct === 16) {
+    banner.className = "banner success";
+    banner.textContent = "Perfect — every blood type is correctly identified.";
+  } else {
+    banner.className = "banner info";
+    banner.textContent = `You got ${correct} of 16 correct. Review the highlighted answers and try again.`;
+  }
+});
+
+document.getElementById("reset-btn").addEventListener("click", () => {
+  document.querySelectorAll("input[data-idx]").forEach(i => {
+    i.value = "";
+    i.style.boxShadow = "none";
+    i.style.borderColor = "rgba(0,0,0,0.15)";
+  });
+  document.querySelectorAll("[data-feedback]").forEach(f => { f.textContent = ""; });
+  document.getElementById("score-display").textContent = "Score: 0 / 16";
+  document.getElementById("result-banner").style.display = "none";
+});
+</script>
+
+</body>
+</html>
